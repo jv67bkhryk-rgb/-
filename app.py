@@ -86,7 +86,8 @@ class App:
         ttk.Entry(zrow,textvariable=self.pen_up,width=7).grid(row=0,column=1,padx=5)
         ttk.Label(zrow,text="Опущено").grid(row=1,column=0,sticky="w")
         ttk.Entry(zrow,textvariable=self.pen_down,width=7).grid(row=1,column=1,padx=5)
-        ttk.Label(left,text="Z подбирается под ваш держатель пера.").pack(anchor="w",pady=(4,12))
+        ttk.Label(left,text="Z подбирается под ваш держатель пера.").pack(anchor="w",pady=(4,4))
+        ttk.Label(left,text="Важно: шрифт строится по контурам букв, не одной линией.").pack(anchor="w",pady=(0,10))
         ttk.Button(left,text="Обновить предпросмотр",command=self.generate).pack(fill="x",pady=3)
         ttk.Button(left,text="Экспортировать G-code",command=self.export).pack(fill="x",pady=3)
         ttk.Label(right,text="ПРЕДПРОСМОТР ЛИСТА").pack(anchor="w")
@@ -174,7 +175,16 @@ class App:
         self.generate()
         try:
             w=float(self.width.get()); h=float(self.height.get())
+            if w > 220 or h > 220:
+                messagebox.showerror("Лист не помещается",
+                    "Рабочая область Ender-3 V3 KE примерно 220 × 220 мм. "
+                    "Выберите A5 или пользовательский размер не больше 220 × 220 мм. "
+                    "Полный лист A4 за один проход не помещается.")
+                return
             zu=float(self.pen_up.get()); zd=float(self.pen_down.get())
+            if zu <= zd:
+                messagebox.showerror("Проверь Z", "Высота пера в поднятом положении должна быть больше высоты опущенного.")
+                return
             feed=int(self.feed.get())
             out=["; EnderPenWriter - Ender-3 V3 KE","; Review Z heights and pen mount before running","G21","G90","M5",f"G0 Z{zu:.3f} F600"]
             for path in self.paths:
